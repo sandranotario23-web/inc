@@ -20,6 +20,7 @@ include("nav.php");
         </td>
         <td>
             <!-- Aqui van los datos -->
+            <!--Estos datos se ponen con un array (en otro fichero) -->
         </td>
     </table>
 </div>

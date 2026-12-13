@@ -2,6 +2,7 @@
     $titulo = "Inicio";
     $mensaje = "¡Bienvenido/a a mySushi! ";
     $usuario = "Invitado ";
+    // Poner en el header
 
     include("header.php");
     include("nav.php");
@@ -16,7 +17,7 @@
     <input type="text" id="contraseña" />
     <br /><br />
     <input type="submit" id="conectar" value="Conectar" />
-
+<!-- Esto se tiene que hacer con un if por que si esta conectado tiene que poner desconectar no esto -->
 </form>
 
 </div>

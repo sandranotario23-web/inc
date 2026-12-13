@@ -14,6 +14,7 @@ include("nav.php");
         </td>
         <td>
             <!-- Aqui van los datos -->
+            <!-- foreach -->
         </td>
     </table>
 </div>

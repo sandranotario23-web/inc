@@ -9,7 +9,9 @@ include("nav.php");
 
 <h1>Datos de la cuenta</h1>
 
-<form>
+<!-- Se tiene que comprobar los datos que vienen del array y se tienen que mostrar dentro de los input -->
+
+<form> <!-- hay que tener values para poder mostrar los datos (array de objetos)--> 
     <label for="nombreUsuario">Nombre de usario</label>
     <input type="text" id="nombreUsuario" />
     <label for="contraseña">Contraseña</label>
@@ -30,7 +32,7 @@ include("nav.php");
     <label for="avatar">Avatar</label>
     <input type="file" id="avatar" />
     <br /><br />
-    <input type="submit" id="avatar" value="Guardar" />
+    <input type="submit" id="avatar" value="Guardar" /><!-- Hacer una lista ya hecha y que el usuario quiera -->
 </form>
 
 </div>

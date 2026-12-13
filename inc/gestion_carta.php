@@ -16,7 +16,8 @@ include("nav.php");
             <th>Cantidad</th>
         </td>
         <td>
-            <!-- Aqui van los datos -->
+            <!-- Aqui van los datos EDITABLES (con un formulario) -->
+            <!--Estos datos se ponen con un array (en otro fichero) -->
         </td>
     </table>
 

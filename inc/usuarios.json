@@ -1,0 +1,22 @@
+[
+    {
+        "username": "aaron",
+        "password": "aaron123",
+        "nombre": "Aarón Montalvo",
+        "pais": "España",
+        "telefono": "612345678",
+        "correo": "aaron@ejemplo.com",
+        "avatar": "default.png",
+        "rol": "administrador"
+    },
+    {
+        "username": "guillermo",
+        "password": "guillermo123",
+        "nombre": "Guillermo Lindez",
+        "pais": "España",
+        "telefono": "698765432",
+        "correo": "guillermo@ejemplo.com",
+        "avatar": "default.png",
+        "rol": "cliente"
+    }
+]
