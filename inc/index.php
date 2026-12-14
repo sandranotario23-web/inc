@@ -1,26 +1,49 @@
 <?php
-    $titulo = "Inicio";
-    $mensaje = "¡Bienvenido/a a mySushi! ";
-    $usuario = "Invitado ";
-    // Poner en el header
 
-    include("header.php");
-    include("nav.php");
-?>
-<div class="contenido">
+# Iniciamos la sesion
+session_start();
 
-<form>
-    <label for="usuario">Usuario</label>
-    <input type="text" id="usuario" />
-    <br /><br />
-    <label for="contraseña">Contraseña</label>
-    <input type="text" id="contraseña" />
-    <br /><br />
-    <input type="submit" id="conectar" value="Conectar" />
-<!-- Esto se tiene que hacer con un if por que si esta conectado tiene que poner desconectar no esto -->
-</form>
+# Incluimos el controlador
+include "controllers/Controller.php";
 
-</div>
-<?php
-    include("footer.php");
+# Comprobamos si se ha recibido una accion
+if (isset($_POST['action'])) {
+
+    $action = $_POST['action'];
+
+} else if (isset($_GET['action']) && !empty($_GET['action'])) {
+
+    # Guardamos la accion recibida
+    $action = $_GET['action'];
+
+} else {
+
+    # Si no hay accion mostramos la pagina principal
+    $action = "main";
+}
+
+# Guardamos los datos recibidos
+$params = array_merge($_GET, $_POST);
+
+# Eliminamos la accion de los parametros
+unset($params['action']);
+
+# Comprobamos si hay un usuario conectado
+$currentUserName = $_SESSION['user'] ?? null;
+
+# Creamos el controlador
+$controller = new Controller($currentUserName, $params);
+
+# Comprobamos si existe la funcion
+if (method_exists($controller, $action)) {
+
+    # Ejecutamos la funcion
+    $controller->$action();
+
+} else {
+
+    # Si no existe mostramos la pagina principal
+    $controller->main();
+}
+
 ?>

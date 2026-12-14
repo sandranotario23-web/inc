@@ -16,10 +16,14 @@ class Menu extends Model {
         $this->leer();
     }
 
-    # Se vuelve a definir la funcion leer para que haga algo difente a la funcion de usuario
+    
+    # Esta funcion lee los productos del menu
     public function leer(): array {
 
-        # Comprobamos si el fichero existe y si no escribimos un excepcion
+        # Vaciamos el array antes de leer
+        $this->data = [];
+
+        # Comprobamos si el fichero existe
         if (!file_exists($this->fichero)) {
             throw new Exception("No existe el fichero del menu");
         }
@@ -27,10 +31,10 @@ class Menu extends Model {
         # Abrimos el fichero en modo lectura
         $archivo = fopen($this->fichero, "r");
 
-        # Recorremos las filas del fichero CSV
+        # Recorremos las filas del CSV
         while (($fila = fgetcsv($archivo, 0, "\t", '"', "")) !== false) {
 
-            # Guardamos los datos de cada plato en el array
+            # Guardamos los datos de cada plato
             $this->data[] = $fila;
         }
 
@@ -40,6 +44,7 @@ class Menu extends Model {
         # Devolvemos todos los platos
         return $this->data;
     }
+
 
     # Esta funcion sirve para obtener los productos de un tipo
     public function obtenerProductos(string $tipo): array {
@@ -110,7 +115,30 @@ class Menu extends Model {
         fclose($archivo);
     }
 
-    
+
+    # Esta funcion guarda todos los productos del menu
+    public function guardarProductos(array $productos): void {
+
+        # Comprobamos que todos los productos esten completos
+        foreach ($productos as $producto) {
+
+            if (
+                count($producto) != 5 ||
+                empty($producto[0]) ||
+                empty($producto[1]) ||
+                !isset($producto[2]) ||
+                !is_numeric($producto[2])
+            ) {
+                throw new Exception("Faltan datos de algun producto");
+            }
+        }
+
+        # Guardamos los productos
+        $this->data = $productos;
+
+        $this->guardarMenu();
+    }
+
 }
 
 ?>

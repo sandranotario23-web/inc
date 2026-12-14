@@ -1,96 +1,173 @@
-
 <?php
 
-# Se incluye la clase que hemos creado en model Model
 include_once "model/Model.php";
 
-# Extends hace qe la clase pedido herede de la clase model
 class Pedido extends Model {
 
-    # Aqui creamos el contructor de la clase pedido
     public function __construct() {
-
-        # Guardamos el nombre del fichero
         $this->fichero = "pedidos.csv";
-
-        # Llamamos a la funcion leer para cargar los pedidos
         $this->leer();
     }
 
-     # Se vuelve a definir la funcion leer para que haga algo difente a la funcion de usuario
     public function leer(): array {
 
-        # Comprobamos si el fichero existe
+        $this->data = [];
+
         if (!file_exists($this->fichero)) {
             return [];
         }
 
-        # Abrimos el fichero en modo lectura
         $archivo = fopen($this->fichero, "r");
 
-        # Recorremos las filas del fichero
-        while (($fila = fgetcsv($archivo, 0, ",")) !== false) {
+        if ($archivo === false) {
+            throw new Exception("No se puede abrir pedidos.csv");
+        }
 
-            # Guardamos cada pedido en el array
+        while (($fila = fgetcsv($archivo, 0, ",")) !== false) {
             $this->data[] = $fila;
         }
 
-        # Cerramos el fichero
         fclose($archivo);
 
-        # Devolvemos todos los pedidos
         return $this->data;
     }
 
-    # Esta funcion guarda el pedido actual en la sesion que hemos creado
+    # Guarda el pedido actual en la sesion
     public function guardarPedidoActual(array $pedido): void {
-
-        # Guardamos el pedido en la sesion
         $_SESSION["pedido"] = $pedido;
     }
 
-    # Esta funcion calcula el importe total del pedido
-    public function calcularImporte(array $pedido): float {
+    # Comprueba las ofertas y calcula la factura
+    public function comprobarOfertas(array $pedido, array $menu): array {
 
-        # Empezamos el importe en cero
-        $total = 0;
+        $bandejasNigiri = 0;
+        $bandejasMaki = 0;
 
-        # Recorremos los productos del pedido
-        foreach ($pedido as $producto) {
+        $cantidadesNigiri = [];
+        $cantidadesMaki = [];
 
-            # Multiplicamos el precio por la cantidad
-            $total += $producto[2] * $producto[5];
+        # Calculamos las bandejas de nigiri
+        foreach ($menu as $producto) {
+
+            if ($producto[0] == "Nigiri") {
+
+                $cantidad = 0;
+
+                foreach ($pedido as $seleccionado) {
+                    if ($seleccionado[0] == "Nigiri" &&
+                        $seleccionado[1] == $producto[1]) {
+                        $cantidad = $seleccionado[5];
+                    }
+                }
+
+                $cantidadesNigiri[] = intdiv($cantidad, 2);
+            }
         }
 
-        # Devolvemos el importe total
+        # Calculamos las bandejas de maki
+        foreach ($menu as $producto) {
+
+            if ($producto[0] == "Maki") {
+
+                $cantidad = 0;
+
+                foreach ($pedido as $seleccionado) {
+                    if ($seleccionado[0] == "Maki" &&
+                        $seleccionado[1] == $producto[1]) {
+                        $cantidad = $seleccionado[5];
+                    }
+                }
+
+                $cantidadesMaki[] = intdiv($cantidad, 8);
+            }
+        }
+
+        # Una bandeja necesita todos los sabores
+        if (!empty($cantidadesNigiri)) {
+            $bandejasNigiri = min($cantidadesNigiri);
+        }
+
+        if (!empty($cantidadesMaki)) {
+            $bandejasMaki = min($cantidadesMaki);
+        }
+
+        $factura = [];
+        $total = 0;
+
+        # Calculamos el importe de cada producto
+        foreach ($pedido as $producto) {
+
+            $cantidad = (int) $producto[5];
+            $precio = (float) $producto[2];
+            $descuento = 0;
+
+            if ($producto[0] == "Nigiri") {
+                $descuento = $bandejasNigiri * 2 * $precio * 0.25;
+            }
+
+            if ($producto[0] == "Maki") {
+                $descuento = $bandejasMaki * 8 * $precio * 0.25;
+            }
+
+            $importe = ($cantidad * $precio) - $descuento;
+
+            $factura[] = [
+                "nombre" => $producto[1],
+                "cantidad" => $cantidad,
+                "precio" => $precio,
+                "descuento" => $descuento,
+                "importe" => $importe
+            ];
+
+            $total += $importe;
+        }
+
+        $_SESSION["factura"] = $factura;
+        $_SESSION["total"] = $total;
+        $_SESSION["ofertasComprobadas"] = true;
+
+        return $factura;
+    }
+
+    # Calcula el importe de la factura
+    public function calcularImporte(array $factura): float {
+
+        $total = 0;
+
+        foreach ($factura as $producto) {
+            $total += $producto["importe"];
+        }
+
         return $total;
     }
 
-    # Esta funcion guarda el pedido finalizado en el CSV
+    # Guarda el pedido en el fichero CSV
     public function guardarPedido(string $username, float $total): void {
 
-        # Abrimos el fichero en modo añadir
         $archivo = fopen($this->fichero, "a");
 
-        # Guardamos el usuario, la fecha y el importe
+        if ($archivo === false) {
+            throw new Exception("No se puede guardar el pedido");
+        }
+
         fputcsv($archivo, [
             $username,
             date("Y-m-d H:i:s"),
-            $total
-        ]);
+            number_format($total, 2, ".", "")
+        ], ",", '"', "");
 
-        # Cerramos el fichero
         fclose($archivo);
     }
 
-    # Esta funcion guarda la factura en la sesion
+    # Guarda la factura y elimina el pedido pendiente
     public function guardarFactura(array $factura): void {
 
-        # Guardamos la factura en la sesion
         $_SESSION["factura"] = $factura;
 
-        # Eliminamos el pedido pendiente
         unset($_SESSION["pedido"]);
+        unset($_SESSION["cantidades"]);
+        unset($_SESSION["ofertasComprobadas"]);
+        unset($_SESSION["total"]);
     }
-
 }
+?>
