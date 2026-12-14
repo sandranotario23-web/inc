@@ -1,4 +1,3 @@
-
 <?php
 
 # Guardamos el titulo de la pagina
@@ -13,6 +12,7 @@ $statusMsg = $statusMsg ?? '';
 include("templates/header.php");
 include("templates/nav.php");
 
+# Creamos un array con las categorias
 $categorias = [
     "Nigiri" => "Nigiri",
     "Maki" => "Maki",
@@ -74,9 +74,9 @@ $indice = 0;
 
                         </tr>
 
-                    <?php $indice++; ?>
+                        <?php $indice++; ?>
 
-                <?php } ?>
+                    <?php } ?>
 
                 <?php } ?>
 
@@ -86,11 +86,13 @@ $indice = 0;
 
         <br>
 
-        <button type="submit" name="action" value="comprobarOfertas">
-            Comprobar ofertas
+        <!-- Boton para preparar el pedido -->
+        <button type="submit" name="action" value="prepararPedido">
+            Preparar pedido
         </button>
 
-        <?php if (!empty($_SESSION['ofertasComprobadas'])) { ?>
+        <!-- Si el pedido esta preparado mostramos el boton para finalizar -->
+        <?php if (!empty($_SESSION['pedido']) && !empty($_SESSION['factura'])) { ?>
 
             <button type="submit" name="action" value="finalizarPedido">
                 Finalizar pedido
@@ -104,7 +106,8 @@ $indice = 0;
         echo $statusMsg;
     } ?>
 
-    <?php if (!empty($_SESSION['total'])) { ?>
+    <!-- Mostramos el importe del pedido -->
+    <?php if (isset($_SESSION['total'])) { ?>
 
         <h3>Importe actual:
             <?php echo number_format($_SESSION['total'], 2, ',', '.'); ?> €
@@ -114,4 +117,10 @@ $indice = 0;
 
 </div>
 
-<?php include("templates/footer.php"); ?>
+<?php
+
+# Incluimos el pie de pagina
+include("templates/footer.php");
+
+?>
+

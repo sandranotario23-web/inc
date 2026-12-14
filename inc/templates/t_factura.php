@@ -27,7 +27,6 @@ include("templates/nav.php");
             <th>Producto</th>
             <th>Cantidad</th>
             <th>Precio</th>
-            <th>Descuento</th>
             <th>Importe</th>
         </tr>
 
@@ -37,7 +36,6 @@ include("templates/nav.php");
                 <td><?php echo $producto['nombre']; ?></td>
                 <td><?php echo $producto['cantidad']; ?></td>
                 <td><?php echo formatoTicket($producto['precio']); ?></td>
-                <td><?php echo formatoTicket($producto['descuento']); ?></td>
                 <td><?php echo formatoTicket($producto['importe']); ?></td>
             </tr>
 

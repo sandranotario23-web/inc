@@ -268,7 +268,9 @@ class Controller {
 
 
     # Comprueba las ofertas del pedido
-    public function comprobarOfertas(): void {
+    
+    # Prepara el pedido y calcula la factura
+    public function prepararPedido(): void {
 
         $productos = [];
         $pedido = [];
@@ -319,6 +321,7 @@ class Controller {
                 }
 
                 if ($cantidad > 0) {
+
                     $producto[5] = $cantidad;
                     $pedido[] = $producto;
                 }
@@ -328,16 +331,33 @@ class Controller {
                 throw new Exception("Selecciona algun producto");
             }
 
-            # Guardamos las cantidades
             $_SESSION['cantidades'] = $cantidades;
 
-            # Guardamos el pedido
             $p->guardarPedidoActual($pedido);
 
-            # Comprobamos las ofertas
-            $p->comprobarOfertas($pedido, $productos);
+            # Calculamos la factura sin descuentos
+            $factura = [];
+            $total = 0;
 
-            $statusMsg = "Ofertas comprobadas correctamente";
+            foreach ($pedido as $producto) {
+
+                $importe = $producto[5] * $producto[2];
+
+                $factura[] = [
+                    "nombre" => $producto[1],
+                    "cantidad" => $producto[5],
+                    "precio" => $producto[2],
+                    "descuento" => 0,
+                    "importe" => $importe
+                ];
+
+                $total += $importe;
+            }
+
+            $_SESSION['factura'] = $factura;
+            $_SESSION['total'] = $total;
+
+            $statusMsg = "Pedido preparado correctamente";
 
         } catch (Throwable $e) {
 
@@ -346,9 +366,9 @@ class Controller {
             return;
         }
 
-        # Mostramos de nuevo los productos
         include "templates/t_generar_pedido.php";
     }
+
 
 
     # Finaliza el pedido y muestra la factura
@@ -362,9 +382,9 @@ class Controller {
                 throw new Exception("Debes iniciar sesion");
             }
 
-            if (empty($_SESSION['ofertasComprobadas']) ||
-                empty($_SESSION['pedido'])) {
-                throw new Exception("Primero debes comprobar las ofertas");
+            if (empty($_SESSION['pedido']) ||
+                empty($_SESSION['factura'])) {
+                throw new Exception("Primero debes preparar el pedido");
             }
 
             include_once "model/Usuario.php";
