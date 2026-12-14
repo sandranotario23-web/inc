@@ -266,8 +266,6 @@ class Controller {
         include "templates/t_generar_pedido.php";
     }
 
-
-    # Comprueba las ofertas del pedido
     
     # Prepara el pedido y calcula la factura
     public function prepararPedido(): void {
